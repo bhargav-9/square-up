@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Square up</title>
+<meta name="claude:search" content="Square up is a shared expense splitter for trips and outings, like Splitwise. People make a group, log who paid for what, split it equally or unevenly, and see the fewest payments that settle everyone. A sunflower yellow page with a ring of friends joined by arrows showing who pays whom. Also called a bill splitter, group expense tracker or debt simplifier.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="notice" role="status" hidden></p>
+
+<main id="home" hidden>
+  <div class="band"><div class="wrap">
+    <div class="top"><h1 id="homeTitle">Your groups</h1><button class="main plus edit" id="openNew">New group</button></div>
+    <p id="acct" hidden><span></span> <button class="link">Sign out</button></p>
+    <div id="groups"></div>
+    <div id="demo">
+      <div class="pair">
+        <figure><svg id="demoA" role="img"></svg><figcaption id="demoAc"></figcaption></figure>
+        <figure><svg id="demoB" role="img"></svg><figcaption id="demoBc"></figcaption></figure>
+      </div>
+      <p>An example with five friends. Everyone ends up with the same money either way.</p>
+      <div class="row edit"><button class="line" id="sample">Load a sample trip</button></div>
+      <p class="err" id="hErr" role="alert"></p>
+    </div>
+  </div></div>
+</main>
+
+<main id="group" hidden>
+  <div class="band"><div class="wrap">
+    <nav><a href="#home" class="link">All groups</a><button class="link edit" id="openPeople">People and settings</button></nav>
+    <div class="split">
+      <section>
+        <h1 id="title"></h1>
+        <p id="status"></p>
+        <div class="row me"><label for="me">I'm</label><select id="me"></select><strong id="mine" class="st"></strong></div>
+        <div class="row edit"><button class="main" id="addExp">Add expense</button><button class="line" id="addPay">Record payment</button><button class="line plus" id="addPerson">Add person</button><button class="line" id="invite" hidden>Invite friends</button></div>
+        <div id="plan"></div>
+      </section>
+      <section class="pic">
+        <svg id="ring" role="img"></svg>
+        <div class="seg" role="group" aria-label="Which debts to show">
+          <button id="modeS" aria-pressed="true"></button><button id="modeD" aria-pressed="false"></button>
+        </div>
+      </section>
+    </div>
+  </div></div>
+  <div class="wrap lower">
+    <section>
+      <div class="head"><h2>Expenses</h2><button class="link" id="copyRows">Copy as table</button></div>
+      <div class="row tools"><input id="find" type="search" placeholder="Search expenses" aria-label="Search expenses"><select id="who" aria-label="Show expenses for"></select></div>
+      <div id="list"></div>
+    </section>
+    <aside>
+      <h2>Paid and used</h2><div id="people"></div>
+      <h2>Where it went</h2><div id="cats"></div>
+    </aside>
+  </div>
+</main>
+
+<main id="auth" hidden><div class="band"><form id="auForm" class="card">
+  <h1 id="auTitle">Sign in</h1><p id="auText"></p>
+  <button type="button" class="line" id="auGoogle" hidden>Continue with Google</button>
+  <div id="auMail"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="email"></div>
+  <label for="auPass">Password</label><input id="auPass" type="password">
+  <p class="err" id="auErr" role="alert"></p>
+  <button class="main" id="auGo">Sign in</button>
+  <div class="head"><button type="button" class="link" id="auSwap"></button><button type="button" class="link" id="auForgot" hidden>Forgot password?</button></div>
+</form></div></main>
+
+<main id="blank"><div class="band"><div class="wrap"><h1 id="blankTitle">Opening your groups</h1><p id="blankText"></p></div></div></main>
+
+<dialog id="newDlg" aria-labelledby="newTitle"><form id="newGroup" autocomplete="off">
+  <header><h2 id="newTitle">New group</h2><button type="button" class="link" data-close>Cancel</button></header>
+  <div class="cols new"><div><label for="gName">What's the outing?</label><input id="gName" maxlength="60" placeholder="Beach weekend"></div>
+  <div><label for="gCur">Currency</label><select id="gCur"></select></div></div>
+  <label for="gPerson">Who's in?</label>
+  <div class="addrow"><input id="gPerson" maxlength="300" placeholder="Name"><button type="button" class="line plus" id="gAdd">Add person</button></div>
+  <ul id="gList" class="chips"></ul>
+  <p class="err" id="gErr" role="alert"></p>
+  <footer><button class="main" id="gSave">Create group</button></footer>
+</form></dialog>
+
+<dialog id="perDlg" aria-labelledby="perTitle"><form id="perForm" autocomplete="off">
+  <header><h2 id="perTitle">Add person</h2><button type="button" class="link" data-close>Done</button></header>
+  <label for="perName">Name</label>
+  <div class="addrow"><input id="perName" maxlength="300"><button class="main plus" id="perSave">Add person</button></div>
+  <p class="err" id="perErr" role="alert"></p>
+  <span class="lab" id="perCount"></span><ul id="perList" class="chips"></ul>
+</form></dialog>
+
+<dialog id="invDlg" aria-labelledby="invTitle"><header><h2 id="invTitle">Invite friends</h2><button type="button" class="link" data-close>Done</button></header>
+  <p>Send this link to your group chat. Anyone who opens it can sign up, join this group and add expenses.</p>
+  <div class="addrow"><input id="invLink" readonly aria-label="Invite link"><button class="main" id="invCopy">Copy link</button></div>
+  <p class="err" id="invErr" role="alert"></p>
+  <footer><button class="link" id="invNew">Make a new link and turn this one off</button></footer>
+</dialog>
+
+<dialog id="whoDlg" aria-labelledby="whoTitle"><form id="whoForm" autocomplete="off">
+  <header><h2 id="whoTitle">Which one are you?</h2><button type="button" class="link" data-close>Not now</button></header>
+  <p>Pick your name so the app can show what you owe.</p>
+  <div id="whoList" class="chips"></div>
+  <label for="whoName">Not listed? Add yourself</label>
+  <div class="addrow"><input id="whoName" maxlength="30"><button class="main plus" id="whoSave">Add me</button></div>
+  <p class="err" id="whoErr" role="alert"></p>
+</form></dialog>
+
+<dialog id="expDlg" aria-labelledby="expTitle"><form id="expForm" autocomplete="off">
+  <header><h2 id="expTitle">Add expense</h2><button type="button" class="link" data-close>Cancel</button></header>
+  <label for="eTitle">What was it for?</label><input id="eTitle" maxlength="80" placeholder="Dinner, fuel, tickets">
+  <div class="cols">
+    <div><label for="eAmount">Amount <span class="cur"></span></label><input id="eAmount" inputmode="text" placeholder="450 or 300+150"></div>
+    <div><label for="eDate">Date</label><input id="eDate" type="date"></div>
+    <div><label for="eCat">Type</label><select id="eCat"></select></div>
+  </div>
+  <label for="ePayer">Paid by</label><select id="ePayer"></select>
+  <div id="payers" class="grid"></div>
+  <div class="head"><span class="lab" id="splitLab">Split</span><button type="button" class="link" id="allNone">Select all</button></div>
+  <div class="seg" id="modes" role="group" aria-labelledby="splitLab"></div>
+  <div id="splits" class="grid"></div>
+  <p id="eHint" aria-live="polite"></p><p class="err" id="eErr" role="alert"></p>
+  <footer><button class="main" id="eSave">Save expense</button><button type="button" class="link bad" id="eDel">Delete</button></footer>
+</form></dialog>
+
+<dialog id="payDlg" aria-labelledby="payTitle"><form id="payForm" autocomplete="off">
+  <header><h2 id="payTitle">Record payment</h2><button type="button" class="link" data-close>Cancel</button></header>
+  <div class="cols two"><div><label for="pFrom">Who paid?</label><select id="pFrom"></select></div><div><label for="pTo">Who received it?</label><select id="pTo"></select></div>
+  <div><label for="pAmount">Amount <span class="cur"></span></label><input id="pAmount" inputmode="decimal"></div><div><label for="pDate">Date</label><input id="pDate" type="date"></div></div>
+  <p>This keeps a note of money already handed over. It doesn't send any.</p>
+  <p class="err" id="pErr" role="alert"></p>
+  <footer><button class="main" id="pSave">Save payment</button><button type="button" class="link bad" id="pDel">Delete</button></footer>
+</form></dialog>
+
+<dialog id="setDlg" aria-labelledby="setTitle"><form id="setForm" autocomplete="off">
+  <header><h2 id="setTitle">People and settings</h2><button type="button" class="link" data-close>Cancel</button></header>
+  <div class="cols two"><div><label for="sName">Group name</label><input id="sName" maxlength="60"></div><div><label for="sCur">Currency</label><select id="sCur"></select></div></div>
+  <span class="lab">People</span><div id="members"></div>
+  <div class="addrow"><input id="sAdd" maxlength="300" placeholder="Name" aria-label="New person's name"><button type="button" class="line plus" id="sAddBtn">Add person</button></div>
+  <p id="shareHint">People here are just names, so nobody needs an account to be included.</p>
+  <p class="err" id="sErr" role="alert"></p>
+  <footer><button class="main" id="sSave">Save changes</button><button type="button" class="link bad" id="sDel">Delete group</button></footer>
+</form></dialog>
+
+<div id="toast" role="status" hidden><span></span><button class="link" hidden>Undo</button></div>
+
+<script src="config.js"></script>
+<script src="settle.js"></script>
+<script src="store.js"></script>
+<script src="online.js"></script>
+<script src="ring.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

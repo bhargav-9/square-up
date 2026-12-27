@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+.DS_Store
+# Your own Supabase address and key
+site/config.js
+.env

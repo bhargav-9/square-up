@@ -1,0 +1,26 @@
+const { server, pool } = require('./shim.js'), { chromium } = require('playwright'), assert = require('assert');
+(async () => {
+  await new Promise(r => server.listen(8123, r)); const U = 'http://localhost:8123/', b = await chromium.launch(), errs = [];
+  const person = async (vp) => { const c = await b.newContext({ viewport: vp || { width: 1100, height: 850 } }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /Content Security/.test(m.text()) && !/fonts\.|websocket|ws:/i.test(m.text()) && errs.push(m.text())); return p; };
+  const up = async (p, mail) => { await p.fill('#auEmail', mail); await p.fill('#auPass', 'longenough1'); await p.click('#auGo'); };
+  const a = await person(), f = await person({ width: 390, height: 844 });
+  await a.goto(U); await a.fill('#auEmail', 'asha@example.com'); await a.fill('#auPass', 'nope'); await a.click('#auGo'); await a.waitForFunction(() => document.getElementById('auErr').textContent); console.log('wrong login:', await a.innerText('#auErr'));
+  await a.click('#auSwap'); await up(a, 'asha@example.com');
+  await a.click('#openNew'); await a.fill('#gName', 'Hill trip'); for (const n of ['Asha', 'Ben', 'Chloe']) { await a.fill('#gPerson', n); await a.click('#gAdd'); } await a.click('#gSave');
+  await a.waitForSelector('#whoDlg[open]'); await a.click('#whoList button:has-text("Asha")'); await a.waitForSelector('#whoDlg:not([open])', { state: 'attached' });
+  await a.click('#addExp'); await a.fill('#eTitle', 'Cabin'); await a.fill('#eAmount', '300'); await a.click('#eSave'); await a.waitForSelector('.x');
+  await a.click('#invite'); const link = await a.inputValue('#invLink'); await a.click('#invDlg [data-close]'); assert.match(link, /#join-[a-z0-9]{32}$/);
+  await f.goto(link); await f.waitForSelector('#auth:not([hidden])'); console.log('invited sees:', await f.innerText('#auText')); await up(f, 'ben@example.com');
+  await f.waitForSelector('#whoDlg[open]'); assert.equal(await f.locator('#whoList button').count(), 2);
+  await f.click('#whoList button:has-text("Ben")'); await f.waitForFunction(() => /owe/.test(document.getElementById('mine').textContent)); console.log('Ben:', await f.innerText('#mine'));
+  await f.click('#addExp'); await f.fill('#eTitle', 'Fuel'); await f.fill('#eAmount', '90'); await f.click('#eSave');
+  await a.waitForSelector('.x:has-text("Fuel")'); console.log('Asha sees Ben\'s expense arrive:', await a.innerText('#mine'), '|', await a.innerText('#status'));
+  await f.reload(); await f.waitForSelector('.x:has-text("Cabin")'); console.log('Ben still signed in after reload');
+  const x = await person(); await x.goto(link.split('#')[0]); await x.click('#auSwap'); await up(x, 'x@example.com'); await x.waitForSelector('#home:not([hidden])'); assert.equal(await x.locator('.gc').count(), 0); console.log('stranger sees 0 groups');
+  await x.goto(U + '#join-aaaaaaaaaaaa'); await x.waitForFunction(() => /doesn't work/.test(document.getElementById('toast').textContent)); console.log('bad link:', await x.innerText('#toast span'));
+  await x.goto(link); await x.waitForSelector('#whoDlg[open]'); await x.fill('#whoName', 'Zoya'); await x.click('#whoSave'); await a.waitForFunction(() => /Zoya/.test(document.getElementById('people').textContent)); console.log('third person added self');
+  await f.click('#openPeople'); assert.equal(await f.innerText('#sDel'), 'Leave group'); await f.click('#sDel'); await f.click('#sDel'); await f.waitForFunction(() => !document.querySelector('.gc') && !document.getElementById('home').hidden); console.log('Ben left');
+  await a.click('text=All groups'); await a.click('#acct button'); await a.waitForSelector('#auth:not([hidden])'); console.log('signed out');
+  const k = await person(); await k.route('**/config.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.CONFIG={supabaseUrl:location.origin,supabaseKey:'sb_secret_abc'}" })); await k.goto(U); await k.waitForFunction(() => /secret/.test(document.body.innerText)); console.log('secret key refused');
+  console.log('errors', errs); await b.close(); server.close(); await pool.end(); process.exit(0);
+})().catch(e => { console.error('FAIL', e); process.exit(1); });
