@@ -1,6 +1,6 @@
 # Square up
 
-Splits shared costs for a group and works out the fewest payments that settle everyone.
+Splits shared costs for a group and works out a short list of payments that settles everyone.
 
 - `site/`: the website. No build step.
   - `settle.js`: money parsing, splitting, balances, debt simplification

@@ -16,7 +16,7 @@
     let mode = recovery ? 'reset' : invited ? 'up' : 'in';
     const show = () => {
       $('auTitle').textContent = { in: 'Sign in', up: 'Create your account', reset: 'Choose a new password' }[mode];
-      $('auText').textContent = mode === 'reset' ? '' : invited ? "A friend invited you to split costs. You'll join their group next." : 'Split costs with friends and see the fewest payments that settle everyone.';
+      $('auText').textContent = mode === 'reset' ? '' : invited ? "A friend invited you to split costs. You'll join their group next." : 'Split costs with friends and see who should pay whom to settle up.';
       $('auGo').textContent = { in: 'Sign in', up: 'Create account', reset: 'Save password' }[mode];
       $('auSwap').textContent = mode === 'in' ? 'Create an account' : 'I already have an account';
       $('auSwap').hidden = mode === 'reset'; $('auMail').hidden = mode === 'reset'; $('auGoogle').hidden = !cfg.google || mode === 'reset'; $('auForgot').hidden = !cfg.email || mode !== 'in';

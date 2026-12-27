@@ -1,6 +1,6 @@
 # Square up
 
-A Splitwise-like app: groups log shared expenses, and the app finds the fewest payments that settle everyone.
+A Splitwise-like app: groups log shared expenses, and the app finds a short list of payments that settles everyone.
 Plain HTML, CSS and JavaScript in `site/`, no build step. See README.md for the file map and SETUP.md for going online.
 
 ## Status
@@ -14,7 +14,7 @@ Plain HTML, CSS and JavaScript in `site/`, no build step. See README.md for the 
 
 ## Rules to keep
 - Money is always whole minor units (paise, cents). An expense's `paid` and `owed` must each add up to `amount`.
-- `settle.js` has no DOM or storage code. `simplify` is exact up to 16 people with a balance, greedy above that.
+- `settle.js` has no DOM or storage code. `simplify` is greedy for every group size (largest debtor pays largest creditor): at most n-1 payments, not always the fewest. Don't promise "fewest" in the app's text.
 - All storage goes through the store (`watch`, `set`, `remove`), with three versions: browser, claude.ai, Supabase.
 - Group fields starting with `_` come from the server and are never saved.
 - Names and titles are written by other people: use `esc()` or `textContent`, never raw HTML.

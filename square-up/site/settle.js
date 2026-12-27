@@ -3,8 +3,6 @@
 (function (root) {
   'use strict';
 
-  const EXACT_LIMIT = 16; // people with a non-zero balance; above this we use the greedy plan
-
   function digits(currency) {
     try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; }
     catch { return 2; }
@@ -76,29 +74,10 @@
     }
   }
 
-  // Fewest payments that settle everyone. A set of k people whose balances sum to
-  // zero needs at most k-1 payments, so the minimum is n minus the largest number
-  // of zero-sum sets the group can be cut into. Found exactly with a subset DP.
+  // The payment plan, largest first. Greedy settles n people in at most n-1 payments.
+  // That isn't always the fewest possible.
   function simplify(net) {
-    const list = Object.entries(net).filter(([, v]) => v !== 0), n = list.length;
-    if (n < 2) return [];
-    if (n > EXACT_LIMIT) return greedy(list);
-    const size = 1 << n, sum = new Float64Array(size), best = new Uint8Array(size), pick = new Uint8Array(size);
-    for (let m = 1; m < size; m++) {
-      const low = 31 - Math.clz32(m & -m);
-      sum[m] = sum[m & (m - 1)] + list[low][1];
-      let b = -1;
-      for (let i = 0; i < n; i++) if (m >> i & 1 && best[m ^ 1 << i] > b) { b = best[m ^ 1 << i]; pick[m] = i; }
-      best[m] = b + (sum[m] === 0 ? 1 : 0);
-    }
-    const out = [];
-    let set = [];
-    for (let m = size - 1; m; m ^= 1 << pick[m]) {
-      if (sum[m] === 0 && set.length) { out.push(...greedy(set)); set = []; }
-      set.push(list[pick[m]]);
-    }
-    out.push(...greedy(set));
-    return out.sort((a, b) => b.amount - a.amount);
+    return greedy(Object.entries(net)).sort((a, b) => b.amount - a.amount);
   }
 
   // Debts as they arose, person to person, only netting each pair against itself.
@@ -120,7 +99,7 @@
     return out.sort((a, b) => b.amount - a.amount);
   }
 
-  const api = { digits, parseMoney, divide, total, balances, simplify, direct, greedy, EXACT_LIMIT };
+  const api = { digits, parseMoney, divide, total, balances, simplify, direct, greedy };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Settle = api;
 })(typeof self === 'undefined' ? globalThis : self);

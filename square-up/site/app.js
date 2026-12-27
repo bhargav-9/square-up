@@ -91,7 +91,7 @@ function render() {
   document.title = 'Square up';
   const list = [...groups].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   $('demo').hidden = !!list.length;
-  $('homeTitle').textContent = list.length ? 'Your groups' : 'Split the outing, settle in the fewest payments';
+  $('homeTitle').textContent = list.length ? 'Your groups' : 'Split the outing, settle in fewer payments';
   $('groups').innerHTML = list.map(g => {
     const v = view(g), n = v.people.length, st = standing(v, v.me) || (v.plan.length ? plural(v.plan.length, 'payment') + ' to settle' : v.exp.length ? 'All settled' : 'No expenses yet');
     return `<article class="gc"><h2><a href="#g-${esc(g.id)}">${esc(g.name)}</a></h2>
